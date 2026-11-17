@@ -53,6 +53,10 @@ export default {
         // 如果第一次使用，不存在表，有同步的需求可以写 true，注意会丢数据
         synchronize: toBoolean(process.env.MYSQL_SYNC),
         logging: false,
+        // 会话时区口径：须与服务器会话时区一起切到 UTC（订正窗口原子切换）。
+        // 缺省 local（容器 CST）时 Date 序列化为 CST 串、CST 会话解释后 instant 正确；
+        // 全局翻转为 UTC 会话后 local 序列化会把 instant 写偏 +8h，故须显式对齐
+        timezone: '+00:00',
 
         // 配置实体模型
         entities: [
