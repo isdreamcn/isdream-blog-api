@@ -84,4 +84,39 @@ export class MediaService {
 
     return (await response.json()) as MediaUploadResult;
   }
+
+  // media-api 机器令牌请求公共骨架：领牌 + 30s 超时 + 上游 status/message 透传
+  private async serviceRequest(
+    path: string,
+    init: RequestInit
+  ): Promise<Response> {
+    const token = await this.tokenFetcher.getToken();
+
+    const response = await fetch(`${process.env.MEDIA_API_BASE}${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(init.headers as Record<string, string>),
+      },
+      signal: abortSignalTimeout(30_000),
+    });
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      const message =
+        (body && body.message) ||
+        `media-api 请求失败（HTTP ${response.status}）`;
+      this.logger.warn(`media-api 请求失败：${response.status} ${message}`);
+      throw new MidwayHttpError(message, response.status);
+    }
+
+    return response;
+  }
+
+  /** 软删（DELETE /api/files/:id 默认语义，media 管理台可恢复）；File 行删除时联动调用。 */
+  async deleteFile(id: string): Promise<void> {
+    await this.serviceRequest(`/api/files/${id}`, {
+      method: 'DELETE',
+    });
+  }
 }

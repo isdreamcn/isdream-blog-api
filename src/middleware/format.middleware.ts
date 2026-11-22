@@ -20,10 +20,6 @@ export class FormatMiddleware implements IMiddleware<Context, NextFunction> {
   }
 
   match(ctx: Context) {
-    if (ctx.path.indexOf('/file/') !== -1 && ctx.method === 'GET') {
-      return false;
-    }
-
     return ctx.path.indexOf(process.env.KOA_GLOBAL_PREFIX) !== -1;
   }
 }

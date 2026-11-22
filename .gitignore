@@ -20,3 +20,6 @@ run/
 !.env.example
 sitemap.txt
 plan.md
+
+# 一次性迁移工具不入库（本地/服务器手动放置执行）
+scripts/
