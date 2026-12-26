@@ -140,7 +140,9 @@ export class FileService {
     try {
       await this.mediaService.deleteFile(mediaId);
     } catch (err) {
-      this.logger.warn(`media-api 联动软删失败（file id=${id}）：${err.message}`);
+      this.logger.warn(
+        `media-api 联动软删失败（file id=${id}）：${err.message}`
+      );
     }
 
     return res;
