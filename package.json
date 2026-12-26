@@ -48,8 +48,8 @@
   "scripts": {
     "start": "node ./bootstrap.js",
     "dev": "cross-env CURRENT_ENV=local MIDWAY_SERVER_ENV=local mwtsc --watch --run @midwayjs/mock/app.js",
-    "test": "cross-env CURRENT_ENV=local jest",
-    "cov": "cross-env CURRENT_ENV=local jest --coverage",
+    "test": "cross-env CURRENT_ENV=local MIDWAY_SERVER_ENV=unittest jest",
+    "cov": "cross-env CURRENT_ENV=local MIDWAY_SERVER_ENV=unittest jest --coverage",
     "lint": "mwts check",
     "lint:fix": "mwts fix",
     "ci": "pnpm run cov",

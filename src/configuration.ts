@@ -15,6 +15,7 @@ import { ReportMiddleware } from './middleware/report.middleware';
 import { FormatMiddleware } from './middleware/format.middleware';
 import { JwtMiddleware } from './middleware/jwt.middleware';
 import { AuthGuard } from './guard/auth.guard';
+import { KbSyncService } from './service/kb-sync.service';
 
 // 不限制监听数量
 require('events').EventEmitter.defaultMaxListeners = 0;
@@ -73,5 +74,16 @@ export class ContainerLifeCycle {
     this.app.useFilter([NotFoundFilter, DefaultErrorFilter]);
     // add guard
     this.app.useGuard([AuthGuard]);
+
+    // 知识库同步循环（未启用时 start 内部直接返回）。jest 下不启动：测试连的是本地
+    // MySQL，本机若配了 AI 键，用例会真的开始向网关入库。按 jest 注入的进程标识判断
+    // 而不看 app.getEnv()：IDE 或直接运行 jest 不经 test 脚本，MIDWAY_SERVER_ENV 未必
+    // 设得上，环境名会回退成 env 文件里的 NODE_ENV
+    if (process.env.JEST_WORKER_ID === undefined) {
+      const kbSyncService = await this.app
+        .getApplicationContext()
+        .getAsync(KbSyncService);
+      kbSyncService.start();
+    }
   }
 }
